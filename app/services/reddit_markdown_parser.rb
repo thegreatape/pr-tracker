@@ -35,6 +35,32 @@ class RedditMarkdownParser
   (?<units>lbs|kg)?                      # optional units
   /x
 
+  # looks like:
+  #   * 45 min bike
+  #   * 65 min ruck @ 30lbs
+  CARDIO_RE = /
+    ^\s*([-\*]\s*)?                 # optional leading dash or star
+    (?<duration>\d+)                # duration
+    \s*                             # optional whitespace
+    (?<units>min(ute)?s?|h(ou)?rs?) # units
+    \s+                             # whitespace
+    (?<name>[a-z][\w\s]*?)          # name of exercise
+    \s*(@.*)?                       # optional "@ 30lbs" style notes
+    \s*$
+    /xi
+
+  # looks like:
+  #   * bike intervals: 4 x 2 min hard / 3 min easy
+  CARDIO_INTERVALS_RE = /
+    ^\s*([-\*]\s*)?                  # optional leading dash or star
+    (?<name>[a-z][\w\s]*?)           # name of exercise
+    \s*:\s*                          # colon
+    (?<rounds>\d+)\s*x\s*            # number of rounds
+    (?<work>\d+)\s*mins?\b[^\/]*     # work interval length
+    \/\s*                            # slash
+    (?<rest>\d+)\s*mins?\b           # rest interval length
+    /xi
+
   SplitLine = Struct.new(:line, :original_text_index)
 
   def parse(contents)
@@ -58,7 +84,14 @@ class RedditMarkdownParser
       line = split_line.line
       index = split_line.original_text_index
 
-      if match = SETS_RE.match(line)
+      if match = CARDIO_RE.match(line)
+        duration_minutes = match[:duration].to_i
+        duration_minutes *= 60 if match[:units].downcase.start_with?("h")
+        workout.exercise_sets << cardio_set(match[:name], duration_minutes, index)
+      elsif match = CARDIO_INTERVALS_RE.match(line)
+        duration_minutes = match[:rounds].to_i * (match[:work].to_i + match[:rest].to_i)
+        workout.exercise_sets << cardio_set(match[:name], duration_minutes, index)
+      elsif match = SETS_RE.match(line)
         # puts line
         # puts "name: #{match[:name]}"
         # puts "reps: #{match[:reps]}"
@@ -94,5 +127,15 @@ class RedditMarkdownParser
       end
     end
     workout
+  end
+
+  private
+
+  def cardio_set(name, duration_minutes, index)
+    Parser::ExerciseSet.new(
+      exercise: Parser::Exercise.new(name: name.squish.titleize),
+      duration_seconds: duration_minutes * 60,
+      line_number: index + 1
+    )
   end
 end

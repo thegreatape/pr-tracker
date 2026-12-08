@@ -139,6 +139,40 @@ describe "workout display", js: true do
     end
   end
 
+  describe "weekly cardio chart" do
+    it "updates live as cardio is logged and edited" do
+      visit workouts_path
+
+      within "#cardio-chart .cardio-chart-summary" do
+        expect(page).to have_text("This week: 0 min · 150 min to go")
+      end
+
+      within date_selector(Date.today) do
+        click_on 'Log Workout'
+        fill_in 'Workout', with: "* 100 min bike\n"
+        click_on 'Create Workout'
+      end
+
+      expect(page).to have_text('Workout created')
+      within "#cardio-chart .cardio-chart-summary" do
+        expect(page).to have_text("This week: 100 min · 50 min to go")
+      end
+      expect(page).to have_css("#cardio-chart text.cardio-remaining-label", text: "50 to go")
+
+      within date_selector(Date.today) do
+        click_on 'Edit'
+        fill_in 'Workout', with: "* 160 min ruck @ 30lbs\n"
+        click_on 'Update Workout'
+      end
+
+      expect(page).to have_text('Workout updated')
+      within "#cardio-chart .cardio-chart-summary" do
+        expect(page).to have_text("This week: 160 min · 150-minute goal met")
+      end
+      expect(page).to have_no_css("#cardio-chart text.cardio-remaining-label")
+    end
+  end
+
   describe "live updates when PRs happen" do
     it "updates new and existing workouts" do
       # make sure initial PRs are calculated

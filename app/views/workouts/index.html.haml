@@ -1,6 +1,10 @@
 %h1.title.is-2 Workouts
 
 .block
+  = turbo_stream_from Workout.cardio_chart_stream(current_user)
+  = render "cardio_chart", weekly_cardio: WeeklyCardio.new(current_user)
+
+.block
   = render "date_pagination"
 
 - @dates.each do |date|

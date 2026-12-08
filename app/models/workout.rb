@@ -1,5 +1,12 @@
 class Workout < ApplicationRecord
   has_many :exercise_sets, dependent: :delete_all
+  belongs_to :user
+
+  after_commit :broadcast_cardio_chart
+
+  def self.cardio_chart_stream(user)
+    [user, :cardio_chart]
+  end
 
   def self.create_from_parsed(parsed_workout, date, user_id)
     transaction do
@@ -22,6 +29,31 @@ class Workout < ApplicationRecord
         exercise_sets: Workout.create_sets(parsed_workout, user_id)
       )
     end
+  end
+
+  def broadcast_cardio_chart
+    return if Workout.suppressed_cardio_broadcasts?
+
+    Turbo::StreamsChannel.broadcast_replace_to(
+      Workout.cardio_chart_stream(user),
+      target: "cardio-chart",
+      partial: "workouts/cardio_chart",
+      locals: { weekly_cardio: WeeklyCardio.new(user) }
+    )
+  end
+
+  # For bulk operations (e.g. re-parsing every workout) that would otherwise
+  # broadcast once per workout.
+  def self.suppressing_cardio_broadcasts
+    previous = Thread.current[:suppress_cardio_broadcasts]
+    Thread.current[:suppress_cardio_broadcasts] = true
+    yield
+  ensure
+    Thread.current[:suppress_cardio_broadcasts] = previous
+  end
+
+  def self.suppressed_cardio_broadcasts?
+    Thread.current[:suppress_cardio_broadcasts]
   end
 
   private

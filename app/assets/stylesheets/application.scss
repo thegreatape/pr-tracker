@@ -58,3 +58,164 @@ $navbar-breakpoint: 769px; // tablet;
     padding: 0 0 0.2rem 0.2rem;
   }
 }
+
+.cardio-chart {
+  --cardio-met: #257de0;
+  --cardio-under: #84b9f3;
+  --cardio-hatch: rgba(255, 255, 255, 0.45);
+  --cardio-text-primary: #191919;
+  --cardio-text-secondary: #666666;
+  --cardio-grid: #ececec;
+  --cardio-axis: #c4c4c4;
+  --cardio-goal: #191919;
+
+  .cardio-chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+
+    .title {
+      margin-bottom: 0;
+    }
+  }
+
+  .cardio-chart-summary {
+    color: var(--cardio-text-secondary);
+
+    strong {
+      color: var(--cardio-text-primary);
+    }
+  }
+
+  .cardio-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.8rem;
+    color: var(--cardio-text-secondary);
+  }
+
+  .cardio-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .cardio-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+
+    &.is-met { background: var(--cardio-met); }
+    &.is-under { background: var(--cardio-under); }
+    &.is-remaining {
+      border: 1.5px dashed var(--cardio-text-secondary);
+    }
+  }
+
+  .cardio-goal-swatch {
+    display: inline-block;
+    width: 18px;
+    border-top: 2px dotted var(--cardio-goal);
+  }
+
+  .cardio-chart-svg {
+    display: block;
+    width: 100%;
+    min-width: 520px;
+    height: auto;
+    overflow: visible;
+    font-family: inherit;
+  }
+
+  .cardio-chart-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+    // start scrolled to the right edge on narrow screens so the current week is visible
+    direction: rtl;
+
+    svg { direction: ltr; }
+  }
+
+  .cardio-grid {
+    stroke: var(--cardio-grid);
+    stroke-width: 1;
+  }
+
+  .cardio-baseline {
+    stroke: var(--cardio-axis);
+    stroke-width: 1;
+  }
+
+  .cardio-axis-label {
+    font-size: 11px;
+    fill: var(--cardio-text-secondary);
+    font-variant-numeric: tabular-nums;
+
+    &.is-current {
+      fill: var(--cardio-text-primary);
+      font-weight: 600;
+    }
+  }
+
+  .cardio-hit {
+    fill: transparent;
+  }
+
+  .cardio-bar {
+    &.is-met .cardio-bar-fill { fill: var(--cardio-met); }
+    &.is-under .cardio-bar-fill { fill: var(--cardio-under); }
+
+    &:hover .cardio-hit {
+      fill: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  .cardio-hatch-line {
+    stroke: var(--cardio-hatch);
+    stroke-width: 3;
+  }
+
+  .cardio-remaining {
+    fill: none;
+    stroke: var(--cardio-text-secondary);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+  }
+
+  .cardio-remaining-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--cardio-text-primary);
+  }
+
+  .cardio-goal-line {
+    stroke: var(--cardio-goal);
+    stroke-width: 2;
+    stroke-dasharray: 0.1 5;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .cardio-goal-label {
+    font-size: 11px;
+    fill: var(--cardio-text-primary);
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 3px;
+  }
+
+  .cardio-chart-table {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+
+    summary {
+      cursor: pointer;
+      color: var(--cardio-text-secondary);
+    }
+  }
+}

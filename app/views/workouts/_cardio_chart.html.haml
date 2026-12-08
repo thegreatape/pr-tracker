@@ -1,0 +1,87 @@
+- chart = cardio_chart_layout(weekly_cardio)
+- current_week = weekly_cardio.current_week
+- goal = weekly_cardio.goal_minutes
+
+.card.cardio-chart#cardio-chart
+  .card-content
+    .cardio-chart-header
+      %h2.title.is-5 Weekly cardio
+      %p.cardio-chart-summary
+        This week:
+        %strong #{current_week.minutes} min
+        - if current_week.met_goal?
+          · #{goal}-minute goal met
+        - else
+          · #{current_week.remaining_minutes} min to go
+
+    .cardio-chart-legend{"aria-hidden" => "true"}
+      %span.cardio-legend-item
+        %span.cardio-swatch.is-met
+        #{goal}+ min
+      %span.cardio-legend-item
+        %span.cardio-swatch.is-under
+        Under #{goal}
+      %span.cardio-legend-item
+        %span.cardio-swatch.is-remaining
+        Still needed this week
+      %span.cardio-legend-item
+        %span.cardio-goal-swatch
+        #{goal} min goal
+
+    .cardio-chart-scroll
+      %svg.cardio-chart-svg{viewBox: "0 0 #{chart.width} #{chart.height}", role: "img",
+        "aria-label" => "Weekly cardio minutes for the last #{weekly_cardio.weeks.size} weeks. #{cardio_week_description(current_week, goal)}."}
+        %defs
+          %pattern#cardio-in-progress-hatch{width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"}
+            %line{x1: 0, y1: 0, x2: 0, y2: 6, class: "cardio-hatch-line"}
+
+        -# gridlines + y axis labels
+        - chart.ticks.each do |tick|
+          - y = chart.y_for(tick)
+          %line.cardio-grid{x1: chart.plot_left, x2: chart.plot_right, y1: y, y2: y}
+          %text.cardio-axis-label{x: chart.plot_left - 6, y: y, "text-anchor" => "end", "dominant-baseline" => "middle"}= tick
+
+        - chart.bars.each do |bar|
+          - week = bar.week
+          %g{class: cardio_bar_class(week)}
+            %title= cardio_week_description(week, goal)
+            -# hit target bigger than the mark
+            %rect.cardio-hit{x: bar.center_x - chart.band_width / 2, y: chart.plot_top, width: chart.band_width, height: chart.plot_height}
+            - if (path = chart.bar_path(bar))
+              %path.cardio-bar-fill{d: path}
+              - if week.in_progress
+                %path{d: path, fill: "url(#cardio-in-progress-hatch)"}
+            - if week.in_progress && !week.met_goal?
+              - remaining_bottom = week.minutes > 0 ? bar.y - 2 : chart.baseline_y
+              %rect.cardio-remaining{x: bar.x + 0.75, y: chart.goal_y, width: chart.bar_width - 1.5, height: [remaining_bottom - chart.goal_y, 0].max, rx: 4}
+              %text.cardio-remaining-label{x: bar.center_x, y: chart.goal_y - 8, "text-anchor" => "middle"} #{week.remaining_minutes} to go
+            %text.cardio-axis-label{x: bar.center_x, y: chart.baseline_y + 18, "text-anchor" => "middle", class: ("is-current" if week.in_progress)}= cardio_week_label(week)
+
+        -# goal line drawn over the bars so hits and misses read against it
+        %line.cardio-goal-line{x1: chart.plot_left, x2: chart.plot_right, y1: chart.goal_y, y2: chart.goal_y}
+        %text.cardio-goal-label{x: chart.plot_left + 4, y: chart.goal_y - 6}= "#{goal} min goal"
+        %line.cardio-baseline{x1: chart.plot_left, x2: chart.plot_right, y1: chart.baseline_y, y2: chart.baseline_y}
+
+    %details.cardio-chart-table
+      %summary Show as table
+      %table.table.is-narrow
+        %thead
+          %tr
+            %th Week of
+            %th Minutes
+            %th Goal
+        %tbody
+          - weekly_cardio.weeks.reverse_each do |week|
+            %tr
+              %td
+                = week.start_date.strftime("%b %-d, %Y")
+                - if week.in_progress
+                  (in progress)
+              %td= week.minutes
+              %td
+                - if week.met_goal?
+                  ✓ Met
+                - elsif week.in_progress
+                  #{week.remaining_minutes} to go
+                - else
+                  ✗ #{week.remaining_minutes} short
