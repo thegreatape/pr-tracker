@@ -50,7 +50,12 @@ bundle exec rspec spec/path/to/file_spec.rb  # Run a single test file
 
 ### Background Jobs
 
-Single Sidekiq worker: `PrFinderWorker` — no queue, retry, or timeout configuration. Redis is required in development (`redis://localhost:6379/1`).
+Sidekiq workers, enqueued by `WorkoutsController` after a workout is created, updated or deleted — no queue, retry, or timeout configuration. Redis is required in development (`redis://localhost:6379/1`).
+
+- `PrFinderWorker` — recomputes PRs and broadcasts affected workouts
+- `CardioChartWorker` — broadcasts the user's refreshed weekly cardio chart
+
+Don't use ActiveRecord lifecycle callbacks (`after_commit`, `after_save`, etc.) for side effects like broadcasts. Kick off a worker from the controller instead.
 
 ## Testing Conventions
 

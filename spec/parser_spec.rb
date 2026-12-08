@@ -236,5 +236,38 @@ describe Parser do
       expect(workout.exercise_sets.map(&:reps)).to match_array([9,6,5,4,4])
       expect(workout.exercise_sets.count).to eq(5)
     end
+
+    describe "cardio" do
+      it "parses timed cardio" do
+        workout_text = <<~WORKOUT
+        * 45 min bike
+        * 65 min ruck @ 30lbs
+        * 45 min dog ruck
+        - 1 hr walk
+        WORKOUT
+
+        workout = Parser.new.parse(workout_text)
+        expect(workout.exercise_sets.map { |s| s.exercise.name }).to eq(["Bike", "Ruck", "Dog Ruck", "Walk"])
+        expect(workout.exercise_sets.map(&:duration_seconds)).to eq([45, 65, 45, 60].map { |m| m * 60 })
+        expect(workout.exercise_sets.map(&:line_number)).to eq([1, 2, 3, 4])
+        expect(workout.exercise_sets.map(&:reps)).to all be_nil
+        expect(workout.exercise_sets.map(&:weight_lbs)).to all be_nil
+      end
+
+      it "parses cardio alongside lifting" do
+        workout_text = <<~WORKOUT
+        * Bench - 5 x 5 x 185
+        * 20 min bike
+        WORKOUT
+
+        workout = Parser.new.parse(workout_text)
+        bench_sets = workout.exercise_sets.filter { |s| s.exercise.name == "Bench" }
+        expect(bench_sets.map(&:reps)).to all eq(5)
+        expect(bench_sets.map(&:duration_seconds)).to all be_nil
+
+        bike_sets = workout.exercise_sets.filter { |s| s.exercise.name == "Bike" }
+        expect(bike_sets.map(&:duration_seconds)).to eq([1200])
+      end
+    end
   end
 end

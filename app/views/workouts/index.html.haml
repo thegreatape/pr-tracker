@@ -1,15 +1,22 @@
 %h1.title.is-2 Workouts
 
-.block
-  = render "date_pagination"
+.columns.is-desktop
+  .column
+    .block
+      = render "date_pagination"
 
-- @dates.each do |date|
-  .block
-    = turbo_frame_tag date_frame_id(date) do
-      - if workout = @workouts[date]&.first
-        = render workout
-      - else
-        = render partial: "new", locals: {date: date}
+    - @dates.each do |date|
+      .block
+        = turbo_frame_tag date_frame_id(date) do
+          - if workout = @workouts[date]&.first
+            = render workout
+          - else
+            = render partial: "new", locals: {date: date}
 
-.block
-  = render "date_pagination"
+    .block
+      = render "date_pagination"
+
+  .column.is-5-desktop
+    .block
+      = turbo_stream_from Workout.cardio_chart_stream(current_user)
+      = render "cardio_chart", weekly_cardio: WeeklyCardio.new(current_user)

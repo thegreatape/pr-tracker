@@ -1,5 +1,10 @@
 class Workout < ApplicationRecord
   has_many :exercise_sets, dependent: :delete_all
+  belongs_to :user
+
+  def self.cardio_chart_stream(user)
+    [user, :cardio_chart]
+  end
 
   def self.create_from_parsed(parsed_workout, date, user_id)
     transaction do

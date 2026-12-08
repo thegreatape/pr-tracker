@@ -28,6 +28,7 @@ class WorkoutsController < ApplicationController
   def create
     @workout = Workout.create_from_parsed(Parser.new.parse(workout_params[:raw_text]), workout_params[:date], current_user.id)
     PrFinderWorker.perform_async
+    CardioChartWorker.perform_async(current_user.id)
 
     respond_to do |format|
       format.html { redirect_to workout_path(@workout), notice: "Workout created" }
@@ -39,6 +40,7 @@ class WorkoutsController < ApplicationController
     @workout = current_user.workouts.find(params[:id])
     if @workout.update_from_form(workout_params)
       PrFinderWorker.perform_async
+      CardioChartWorker.perform_async(current_user.id)
 
       respond_to do |format|
         format.html { redirect_to workout_path(@workout), notice: "Workout updated" }
@@ -53,6 +55,7 @@ class WorkoutsController < ApplicationController
     workout = current_user.workouts.find(params[:id])
     @date = workout.date
     workout.destroy
+    CardioChartWorker.perform_async(current_user.id)
     respond_to do |format|
       format.html { redirect_to :back, notice: "Workout deleted" }
       format.turbo_stream { flash[:now] = "Workout deleted" }
