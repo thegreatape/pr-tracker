@@ -11,6 +11,7 @@ class WorkoutsController < ApplicationController
 
     @prev_page_date = start_date - page_size.days - 1
     @next_page_date = start_date + page_size.days + 1
+    @show_next_page = start_date < Date.today.beginning_of_week(WeeklyCardio::WEEK_START)
   end
 
   def show

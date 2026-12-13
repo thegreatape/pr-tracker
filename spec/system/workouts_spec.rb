@@ -139,6 +139,25 @@ describe "workout display", js: true do
     end
   end
 
+  describe "date pagination" do
+    it "hides Next when the page starts in the current week" do
+      visit workouts_path
+      expect(page).to have_link("<- Previous", count: 2)
+      expect(page).to have_no_link("Next ->")
+
+      visit workouts_path(start_date: Date.today.beginning_of_week(:sunday))
+      expect(page).to have_no_link("Next ->")
+    end
+
+    it "shows Next on earlier pages" do
+      visit workouts_path
+      first(:link, "<- Previous").click
+
+      expect(page).to have_content((Date.today - 21.days).to_s)
+      expect(page).to have_link("Next ->", count: 2)
+    end
+  end
+
   describe "weekly cardio chart" do
     it "updates live as cardio is logged and edited" do
       visit workouts_path
