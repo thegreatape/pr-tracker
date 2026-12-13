@@ -169,9 +169,42 @@ $navbar-breakpoint: 769px; // tablet;
     &.is-met .cardio-bar-fill { fill: var(--cardio-met); }
     &.is-under .cardio-bar-fill { fill: var(--cardio-under); }
 
-    &:hover .cardio-hit {
+    outline: none;
+
+    &:hover .cardio-hit,
+    &:focus .cardio-hit {
       fill: rgba(0, 0, 0, 0.04);
     }
+
+    &:focus-visible .cardio-hit {
+      stroke: var(--cardio-met);
+      stroke-width: 1.5;
+    }
+  }
+
+  .cardio-tooltip {
+    position: absolute;
+    z-index: 10;
+    pointer-events: none;
+    white-space: nowrap;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--cardio-text-secondary);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cardio-tooltip-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cardio-text-primary);
+    font-variant-numeric: tabular-nums;
   }
 
   .cardio-hatch-line {

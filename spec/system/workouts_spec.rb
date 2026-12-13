@@ -173,6 +173,25 @@ describe "workout display", js: true do
       end
       expect(page).to have_no_css("#cardio-chart text.cardio-remaining-label")
     end
+
+    it "shows week details on mouseover" do
+      Workout.create_from_parsed(Parser.new.parse("* 100 min bike\n"), Date.today, @user.id)
+      week_start = Date.today.beginning_of_week(:sunday)
+
+      visit workouts_path
+      expect(page).to have_no_css("#cardio-chart .cardio-tooltip", visible: true)
+
+      find("#cardio-chart g.cardio-bar.is-in-progress").hover
+
+      within "#cardio-chart .cardio-tooltip" do
+        expect(page).to have_text("This week · #{week_start.strftime('%b %-d')}")
+        expect(page).to have_text("100 min")
+        expect(page).to have_text("50 min to go")
+      end
+
+      find("#cardio-chart .cardio-chart-header").hover
+      expect(page).to have_no_css("#cardio-chart .cardio-tooltip", visible: true)
+    end
   end
 
   describe "live updates when PRs happen" do

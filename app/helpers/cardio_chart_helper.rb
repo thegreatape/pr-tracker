@@ -107,6 +107,29 @@ module CardioChartHelper
     week.in_progress ? "This week" : week.start_date.strftime("%b %-d")
   end
 
+  def cardio_week_tooltip(week)
+    start_date, end_date = week.start_date, week.end_date
+    range = if start_date.month == end_date.month
+      "#{start_date.strftime('%b %-d')}–#{end_date.strftime('%-d')}"
+    else
+      "#{start_date.strftime('%b %-d')} – #{end_date.strftime('%b %-d')}"
+    end
+
+    status = if week.met_goal?
+      "✓ Goal met"
+    elsif week.in_progress
+      "#{week.remaining_minutes} min to go"
+    else
+      "#{week.remaining_minutes} min short"
+    end
+
+    {
+      title: week.in_progress ? "This week · #{range}" : range,
+      value: "#{week.minutes} min",
+      status: status
+    }
+  end
+
   def cardio_week_description(week, goal_minutes)
     range = "#{week.start_date.strftime('%b %-d')}–#{week.end_date.strftime('%b %-d')}"
     status = if week.met_goal?

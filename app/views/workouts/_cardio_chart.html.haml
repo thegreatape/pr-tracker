@@ -2,7 +2,11 @@
 - current_week = weekly_cardio.current_week
 - goal = weekly_cardio.goal_minutes
 
-.card.cardio-chart#cardio-chart
+.card.cardio-chart#cardio-chart{data: { controller: "cardio-chart-tooltip" }}
+  .cardio-tooltip{hidden: true, role: "tooltip", data: { cardio_chart_tooltip_target: "tooltip" }}
+    .cardio-tooltip-title{data: { cardio_chart_tooltip_target: "title" }}
+    .cardio-tooltip-value{data: { cardio_chart_tooltip_target: "value" }}
+    .cardio-tooltip-status{data: { cardio_chart_tooltip_target: "status" }}
   .card-content
     .cardio-chart-header
       %h2.title.is-5 Weekly cardio
@@ -43,9 +47,13 @@
 
         - chart.bars.each do |bar|
           - week = bar.week
-          %g{class: cardio_bar_class(week)}
-            %title= cardio_week_description(week, goal)
-            -# hit target bigger than the mark
+          - tooltip = cardio_week_tooltip(week)
+          %g{class: cardio_bar_class(week), tabindex: 0, role: "img", "aria-label" => cardio_week_description(week, goal),
+            data: { action: "mouseenter->cardio-chart-tooltip#show focus->cardio-chart-tooltip#show mouseleave->cardio-chart-tooltip#hide blur->cardio-chart-tooltip#hide",
+              cardio_chart_tooltip_title_param: tooltip[:title],
+              cardio_chart_tooltip_value_param: tooltip[:value],
+              cardio_chart_tooltip_status_param: tooltip[:status] }}
+            -# hit target bigger than the mark; the tooltip anchors to it
             %rect.cardio-hit{x: bar.center_x - chart.band_width / 2, y: chart.plot_top, width: chart.band_width, height: chart.plot_height}
             - if (path = chart.bar_path(bar))
               %path.cardio-bar-fill{d: path}
